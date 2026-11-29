@@ -224,6 +224,25 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .node.viewing .nh{box-shadow:inset 0 -2px 0 var(--yel)}
 .node.off .thumb,.node.off .nb{opacity:.4}.node.off .nh b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg) 45%,transparent)}
 .nh .eyeb[aria-pressed="true"]{color:var(--yel)}
+/* Capas pineadas: el nodo queda bordeado de amarillo hasta que se saca el pin */
+.node.pinned{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 6px 18px rgba(0,0,0,.35)}
+.node.pinned.sel{box-shadow:0 0 0 1px var(--yel),0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.4)}
+.nh .pinb{visibility:hidden;color:var(--muted)}.node:hover .pinb,.nh .pinb:focus-visible{visibility:visible}.node.pinned .pinb{visibility:visible;color:var(--yel)}
+.players{position:absolute;left:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;gap:3px;max-width:calc(100% - 16px);cursor:default}.players[hidden]{display:none}
+.player{display:flex;align-items:center;gap:4px;padding:3px 4px 3px 6px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:500 11.5px var(--f-mono);min-width:0}
+.player.pl{border-color:color-mix(in srgb,var(--yel) 55%,var(--line))}
+.player .pli{display:grid;place-items:center;width:16px;height:16px;flex:none;color:var(--yel)}.player .pli svg{width:12px;height:12px}
+.player.base .pli{color:var(--muted)}
+.player .pln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:170px;padding-right:4px;cursor:pointer}.player.base .pln{cursor:default;color:var(--muted)}
+.player .pln small{color:var(--muted);margin-left:5px}
+.player .ib{width:22px;height:22px}.player .ib svg{width:14px;height:14px}
+.player .ib[aria-pressed="true"]{color:var(--yel);background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.pinline{position:absolute;width:0;z-index:3;cursor:ew-resize;touch-action:none}.pinline[hidden]{display:none}
+.pinline::before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0}
+.pinline i{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--yel);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.pinline i::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--yel);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pinline span{position:absolute;font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.pinline .cl-a{right:10px}.pinline .cl-b{left:10px}
 .levw{display:grid;gap:5px;padding:4px 0 8px;justify-items:center}.levw canvas{touch-action:none;cursor:ew-resize}.levnum{display:flex;justify-content:space-between;align-items:center;width:180px;font-size:11px;opacity:.85}.levnum input{width:50px;background:#121211;border:1px solid #3a3934;color:inherit;border-radius:4px;padding:2px 4px;font:11px var(--f-mono,monospace);text-align:center;-moz-appearance:textfield;appearance:textfield}.levnum input::-webkit-inner-spin-button,.levnum input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.levw .btn{padding:3px 8px;font-size:11px}
 .curvew{display:grid;gap:6px;padding:4px 0 8px;justify-items:center}.curvew canvas{touch-action:none;cursor:crosshair;border-radius:4px}.cvbar{display:flex;gap:6px;align-items:center;justify-content:space-between;width:100%}.cvbar .btn{padding:3px 8px;font-size:11px}
 .wheelw{display:grid;justify-items:center;gap:6px;padding:4px 0 8px}.wheelw canvas{touch-action:none;cursor:pointer}
@@ -446,7 +465,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         </div>
         <button class="ib" id="orient" title="Cambiar a paneles arriba y abajo" aria-label="Cambiar orientación de paneles"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M8 2.5v11"/></svg></button>
       </div>
-      <div class="pv" id="pv"><canvas id="cv" width="16" height="16"></canvas><div class="drop">Soltá la imagen para cargarla en el nodo Imagen</div><div class="gedit" id="gedit" hidden><svg><rect id="teBox"/><line id="geL"/><rect id="geM" width="9" height="9"/><circle id="geA" r="5"/><circle id="geB" r="8"/></svg><div class="ge-bar" id="geBar"><span id="geLbl">Punto B</span><button class="ge-sw" id="geSw" title="Cambiar color (o doble clic en el punto)"></button><label>Opacidad <input type="range" id="geOp" min="0" max="100" value="100"><output id="geOpV">100</output></label></div><input type="color" id="geCol" hidden></div><div class="cmpline" id="cmpLine" hidden><span class="cl-a">Antes</span><span class="cl-b">Después</span><i></i></div><svg class="povl" id="povl" aria-hidden="true"><circle id="pcur" r="10" fill="none" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke" style="mix-blend-mode:difference" visibility="hidden"/><polyline id="plasso" fill="rgba(79,195,211,.15)" stroke="#4fc3d3" stroke-width="1.4" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" points=""/></svg>
+      <div class="pv" id="pv"><canvas id="cv" width="16" height="16"></canvas><div class="drop">Soltá la imagen para cargarla en el nodo Imagen</div><div class="players" id="players" hidden aria-label="Capas de la vista previa"></div><div class="gedit" id="gedit" hidden><svg><rect id="teBox"/><line id="geL"/><rect id="geM" width="9" height="9"/><circle id="geA" r="5"/><circle id="geB" r="8"/></svg><div class="ge-bar" id="geBar"><span id="geLbl">Punto B</span><button class="ge-sw" id="geSw" title="Cambiar color (o doble clic en el punto)"></button><label>Opacidad <input type="range" id="geOp" min="0" max="100" value="100"><output id="geOpV">100</output></label></div><input type="color" id="geCol" hidden></div><div class="cmpline" id="cmpLine" hidden><span class="cl-a">Antes</span><span class="cl-b">Después</span><i></i></div><svg class="povl" id="povl" aria-hidden="true"><circle id="pcur" r="10" fill="none" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke" style="mix-blend-mode:difference" visibility="hidden"/><polyline id="plasso" fill="rgba(79,195,211,.15)" stroke="#4fc3d3" stroke-width="1.4" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" points=""/></svg>
         <div class="ptools" id="ptools" hidden role="toolbar" aria-label="Herramientas de pintura">
           <div class="seg" id="ptTool">
             <button data-t="brush" title="Pincel (B)" aria-label="Pincel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5 9 11"/><path d="M8.5 11.5c-2 0-3.5 1.4-3.5 3.3 0 .9-.6 1.6-1.5 1.7 3.4 1 6.9-.3 6.9-3.3"/></svg></button>
@@ -1253,6 +1272,8 @@ const NT={
    return over(L,S);}`},
  reroute:{name:'Desvío',cat:'composicion',desc:'Punto para ordenar cables. También: doble clic sobre un cable',inputs:[{k:'in',l:''}],params:[],tiny:true,
   glsl:`vec4 node(vec2 uv){return texture(u_t0,uv);}`},
+ _pinl:{name:'Capa pineada',cat:'composicion',desc:'',inputs:[{k:'a',l:'Base'},{k:'b',l:'Capa'}],params:[R('op','Opacidad',0,1,.5,.01),R('s','División',0,1,1,.001)],noLib:true,
+  glsl:`vec4 node(vec2 uv){vec4 B=texture(u_t0,uv),L=texture(u_t1,uv);float la=L.a*p_op*(uv.x<=p_s?1.:0.);float a=la+B.a*(1.-la);return vec4((L.rgb*la+B.rgb*B.a*(1.-la))/max(a,1e-5),a);}`},
  _cmp:{name:'Antes/después',cat:'composicion',desc:'',inputs:[{k:'a',l:'A'},{k:'b',l:'B'}],params:[R('split','División',0,1,.5,.01)],noLib:true,
   glsl:`vec4 node(vec2 uv){return vec4(uv.x<p_split?texture(u_t0,uv).rgb:texture(u_t1,uv).rgb,1.);}`},
  output:{name:'Salida',cat:'basicos',desc:'Lo que se ve y se exporta',inputs:[{k:'in',l:'Entrada'}],params:[],noOut:true,noLib:true,
@@ -1396,6 +1417,7 @@ let nuid=1;
 const images=new Map(); // uid de nodo Imagen → {tex,w,h,name}
 const errs=new Map();
 const state={seed:1,exportScale:1,showOriginal:false,thumbs:true};
+const MAXPINS=2,pins=[],pinCache=new Map();/* capas pineadas en la vista previa */
 let sel=null,selEdge=-1,previewUid=null;let selSet=new Set();let spaceDown=false;
 const byId=u=>G.nodes.find(n=>n.uid===u);
 const edgeInto=(u,k)=>G.edges.find(e=>e.to===u&&e.port===k);
@@ -1615,12 +1637,13 @@ function renderPreview(){
   if(t==null){present(null,W,H);}else{paintOvOn=true;try{const A=evaluate(t,W,H,false);let shown=A.res,B=null,tmp=null;const im=primaryImageNode();
     if(state.cmp&&!state.showOriginal&&!paintUid&&im&&im.uid!==t){B=evaluate(im.uid,W,H,false,W/doc.w);tmp=acquire(W,H);const pr=nodeProg(NT._cmp);gl.useProgram(pr.p);bindUnits([B.res.tex,A.res.tex]);
       gl.uniform2f(pr.U('u_res'),W,H);gl.uniform1f(pr.U('p_split'),state.split);drawTo(tmp,W,H);shown=tmp;}
-    present(shown,W,H);releaseAll(A.memo);if(B)releaseAll(B.memo);if(tmp)release(tmp);}finally{paintOvOn=false;}}
+    const lay=state.showOriginal?[]:composePins(shown,W,H);if(lay.length)shown=lay[lay.length-1];
+    present(shown,W,H);releaseAll(A.memo);if(B)releaseAll(B.memo);if(tmp)release(tmp);lay.forEach(release);}finally{paintOvOn=false;}}
   trimPool(false);lastMs=performance.now()-t0;
   const cw=doc.w*z/dpr,ch=doc.h*z/dpr;
   cv.style.width=cw+'px';cv.style.height=ch+'px';placeCv(r,cw,ch);
   $('#pzl').textContent=Math.round(z*100)+'%';{const zr=$('#pzr');if(document.activeElement!==zr)zr.value=Math.round(z*4)*25;}
-  cv.classList.toggle('pix',z>rs*1.01);placeOverlay();placeCmp();placeGradEdit();if(paintUid)syncTools();
+  cv.classList.toggle('pix',z>rs*1.01);placeOverlay();placeCmp();placePins();syncPinBase();placeGradEdit();if(paintUid)syncTools();
   const n=t&&byId(t);
   $('#info').textContent=`${doc.w}×${doc.h} px · ${Math.round(z*100)}% · ${lastMs.toFixed(0)} ms`;
   const tag=$('#viewingTag');
@@ -1643,7 +1666,7 @@ pv.addEventListener('dblclick',()=>{if(paintUid)return;pview.zoom='fit';setZoomS
 function pvDoc(){const t=previewTarget();return t!=null&&byId(t)?nodeDom(t):docSize();}
 /* Alinea el canvas a píxeles físicos para que no se vea borroso */
 function placeCv(r,cw,ch){const d=window.devicePixelRatio||1,sx=v=>Math.round((r.left+v)*d)/d-r.left,sy=v=>Math.round((r.top+v)*d)/d-r.top;cv.style.left=sx(r.width/2-cw/2+pview.px)+'px';cv.style.top=sy(r.height/2-ch/2+pview.py)+'px';}
-function positionCanvasOnly(){requestAnimationFrame(()=>placeGradEdit());const r=pv.getBoundingClientRect();const doc=pvDoc(),d=window.devicePixelRatio||1;const cw=doc.w*pview.z/d,ch=doc.h*pview.z/d;placeCv(r,cw,ch);placeOverlay();placeCmp();}
+function positionCanvasOnly(){requestAnimationFrame(()=>placeGradEdit());const r=pv.getBoundingClientRect();const doc=pvDoc(),d=window.devicePixelRatio||1;const cw=doc.w*pview.z/d,ch=doc.h*pview.z/d;placeCv(r,cw,ch);placeOverlay();placeCmp();placePins();}
 /* ============================================================
    Pintura: la vista previa funciona como lienzo del nodo Pintura
    Cada trazo terminado crea una versión inmutable (paintData) y el nodo guarda solo su id (n.pv),
@@ -1836,6 +1859,9 @@ const nodeEl=uid=>world.querySelector(`.node[data-uid="${uid}"]`);
 const ICON={
   chev:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>',
   chevr:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 4l4 4-4 4"/></svg>',
+  pin:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.2 1.5 14.5 5.8l-1.3 1.3-1-.3-2.4 2.4.3 2.6-1.3 1.3-2.7-2.7-3.3 3.3-.7-.7 3.3-3.3L2.7 7l1.3-1.3 2.6.3L9 3.6l-.3-1z"/></svg>',
+  onion:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1"/><rect x="5.8" y="5.8" width="8.4" height="8.4" rx="1" fill="currentColor" fill-opacity=".35"/></svg>',
+  splitv:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1"/><path d="M8 1v14" stroke-width="1.7"/><path d="M2.5 3.5 8 3.5 8 12.5 2.5 12.5z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg>',
   del:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   eyeoff:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" stroke-opacity=".45"/><path d="M2.5 13.5 13.5 2.5"/></svg>',
   eye:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>'
@@ -1962,13 +1988,15 @@ function buildGraphDOM(){
   markSelection();drawWires();scheduleThumbs();
 }
 function makeNode(n){
-  const T=NT[n.type];const d=el('div','node k-'+T.cat+(n.collapsed?' collapsed':'')+(n.bypass?' off':'')+(T.tiny?' tiny':''));if(T.tiny){d.title='Desvío';d.addEventListener('pointerdown',e=>{if(e.target.closest('.dot'))return;startNodeDrag(e,n,d);});}d.dataset.uid=n.uid;d.style.left=n.x+'px';d.style.top=n.y+'px';
+  const T=NT[n.type];const d=el('div','node k-'+T.cat+(n.collapsed?' collapsed':'')+(n.bypass?' off':'')+(T.tiny?' tiny':'')+(isPinned(n.uid)?' pinned':''));if(T.tiny){d.title='Desvío';d.addEventListener('pointerdown',e=>{if(e.target.closest('.dot'))return;startNodeDrag(e,n,d);});}d.dataset.uid=n.uid;d.style.left=n.x+'px';d.style.top=n.y+'px';
   const h=el('div','nh');
   const cb=el('button','ib');cb.innerHTML=n.collapsed?ICON.chevr:ICON.chev;cb.title=n.collapsed?'Expandir':'Contraer';cb.setAttribute('aria-label',cb.title);
   cb.onclick=e=>{e.stopPropagation();n.collapsed=!n.collapsed;d.classList.toggle('collapsed',n.collapsed);cb.innerHTML=n.collapsed?ICON.chevr:ICON.chev;cb.title=n.collapsed?'Expandir':'Contraer';pushHistory();drawWires();};
   const tt=el('div','tt');tt.append(el('b',null,T.name));tt.title=CATNAME[T.cat];
-  const vp=el('span','vpin');vp.title='Se está viendo en la vista previa';vp.innerHTML='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.2 1.5 14.5 5.8l-1.3 1.3-1-.3-2.4 2.4.3 2.6-1.3 1.3-2.7-2.7-3.3 3.3-.7-.7 3.3-3.3L2.7 7l1.3-1.3 2.6.3L9 3.6l-.3-1z"/></svg>';
+  const vp=el('span','vpin');vp.title='Se está viendo en la vista previa';vp.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.8" y="3" width="12.4" height="8.4" rx="1.2"/><path d="M5.5 13.6h5"/></svg>';
   h.append(cb,iconEl(n.type,'nico'),tt,vp);
+  if(n.type!=='output'){const pb=el('button','ib pinb');const on=isPinned(n.uid);pb.innerHTML=ICON.pin;pb.title=on?'Sacar de las capas de la vista previa (P)':'Pinear como capa en la vista previa (P)';pb.setAttribute('aria-label',pb.title);pb.setAttribute('aria-pressed',on);
+    pb.onclick=e=>{e.stopPropagation();togglePin(n.uid);};h.appendChild(pb);}
   if(n.type!=='output'){const eye=el('button','ib eyeb');const setEye=()=>{eye.innerHTML=n.bypass?ICON.eyeoff:ICON.eye;eye.title=n.bypass?'Efecto apagado: la entrada pasa sin cambios. Clic para encender':'Apagar este efecto sin cortar la cadena';eye.setAttribute('aria-label',eye.title);eye.setAttribute('aria-pressed',!!n.bypass);};setEye();
     eye.onclick=e=>{e.stopPropagation();n.bypass=!n.bypass;d.classList.toggle('off',!!n.bypass);setEye();pushHistory();scheduleRender();};h.appendChild(eye);}
   if(n.type!=='output'){const x=el('button','ib');x.innerHTML=ICON.del;x.title='Borrar nodo';x.setAttribute('aria-label','Borrar nodo');x.onclick=e=>{e.stopPropagation();deleteNode(n.uid);};h.appendChild(x);}
@@ -2394,6 +2422,64 @@ cmpLine.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault(
   const mv=ev=>{const r=cv.getBoundingClientRect();state.split=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));placeCmp();scheduleRender();};
   const up=()=>{cmpLine.classList.remove('on');cmpLine.removeEventListener('pointermove',mv);cmpLine.removeEventListener('pointerup',up);};cmpLine.addEventListener('pointermove',mv);cmpLine.addEventListener('pointerup',up);});
 $('#cmpSplit').onclick=()=>{state.cmp=!state.cmp;$('#cmpSplit').setAttribute('aria-pressed',state.cmp);scheduleRender();};
+/* ============================================================
+   Capas pineadas: la Salida (o lo que se esté viendo) queda de base y se le superponen hasta 2 nodos.
+   Papel cebolla: 50% con un pin, 35% cada uno con dos; apagado, la capa va opaca. Split: barra vertical
+   que muestra la capa a la izquierda y la base a la derecha. No se guardan en el grafo ni en el historial.
+   ============================================================ */
+const playersEl=$('#players');
+['pointerdown','dblclick','wheel'].forEach(t=>playersEl.addEventListener(t,e=>e.stopPropagation()));
+function isPinned(uid){return pins.some(p=>p.uid===uid);}
+function pinOp(p){return p.onion?(pins.length>1?.35:.5):1;}
+function pinName(uid){const n=byId(uid);if(!n)return'';const T=NT[n.type];const same=G.nodes.filter(x=>x.type===n.type);return T.name+(same.length>1?' '+(same.indexOf(n)+1):'');}
+function togglePin(uid){const n=byId(uid);if(!n)return;const i=pins.findIndex(p=>p.uid===uid);
+  if(i>=0){unpin(uid);return;}
+  if(n.type==='output'){toast('La Salida siempre está de base: pineá otro nodo para superponerlo');return;}
+  if(NT[n.type].tiny){toast('Los desvíos no se pueden pinear');return;}
+  if(pins.length>=MAXPINS){toast('Hasta 2 capas pineadas (más la Salida). Sacá una para sumar otra');return;}
+  pins.push({uid,onion:true,split:false,s:.5});pinsChanged();toast('Pineado: '+pinName(uid)+(pins.length>1?' · cada capa al 35%':' · al 50% sobre la base'));}
+function unpin(uid){const i=pins.findIndex(p=>p.uid===uid);if(i<0)return;pins.splice(i,1);dropPinCache(uid);pinsChanged();}
+function pinsChanged(){world.querySelectorAll('.node').forEach(e=>{const u=+e.dataset.uid,on=isPinned(u);e.classList.toggle('pinned',on);const b=e.querySelector('.pinb');if(b){b.setAttribute('aria-pressed',on);b.title=on?'Sacar de las capas de la vista previa (P)':'Pinear como capa en la vista previa (P)';b.setAttribute('aria-label',b.title);}});
+  buildPinBar();scheduleRender();}
+function dropPinCache(uid){const c=pinCache.get(uid);if(c){releaseAll(c.memo);pinCache.delete(uid);}}
+function upstreamHas(t,u){const seen=new Set(),st=[t];while(st.length){const x=st.pop();if(x===u)return true;if(seen.has(x))continue;seen.add(x);for(const e of G.edges)if(e.to===x)st.push(e.from);}return false;}
+/* Devuelve las texturas intermedias (la última es el resultado); quien llama las libera */
+function composePins(base,W,H){
+  if(pins.some(p=>!byId(p.uid))){for(const p of pins.filter(p=>!byId(p.uid)))dropPinCache(p.uid);pins.splice(0,pins.length,...pins.filter(p=>byId(p.uid)));requestAnimationFrame(pinsChanged);}
+  /* mientras se pinta, las capas que no dependen del nodo Pintura se reusan entre trazos */
+  const live=!!stroke;if(!live)[...pinCache.keys()].forEach(dropPinCache);
+  const out=[];if(!pins.length)return out;let cur=base;const pr=nodeProg(NT._pinl);
+  for(const p of pins){let L,tmpMemo=null;const key=W+'x'+H;
+    if(live&&!upstreamHas(p.uid,paintUid)){const c=pinCache.get(p.uid);if(c&&c.key===key)L=c.res;else{dropPinCache(p.uid);const ev=evaluate(p.uid,W,H,false);pinCache.set(p.uid,{key,res:ev.res,memo:ev.memo});L=ev.res;}}
+    else{const ev=evaluate(p.uid,W,H,false);L=ev.res;tmpMemo=ev.memo;}
+    const o=acquire(W,H);gl.useProgram(pr.p);bindUnits([cur.tex,L?L.tex:dummyTex]);gl.uniform2f(pr.U('u_res'),W,H);
+    gl.uniform1f(pr.U('p_op'),pinOp(p));gl.uniform1f(pr.U('p_s'),p.split?p.s:1.0001);drawTo(o,W,H);
+    if(tmpMemo)releaseAll(tmpMemo);out.push(o);cur=o;}
+  return out;}
+function pinRow(cls,icon,name){const r=el('div','player '+cls);const ic=el('span','pli');ic.innerHTML=icon;const nm=el('span','pln');nm.textContent=name;r.append(ic,nm);return r;}
+function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());playersEl.hidden=!pins.length;if(!pins.length)return;
+  /* arriba la capa de más arriba, como en Photoshop; abajo la base */
+  [...pins].reverse().forEach(p=>{const r=pinRow('pl',ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');nm.title='Seleccionar el nodo en el mapa';
+    const pct=el('small');pct.textContent=Math.round(pinOp(p)*100)+'%';nm.appendChild(pct);
+    nm.onclick=()=>{sel=p.uid;selSet=new Set([p.uid]);markSelection();};
+    const on=el('button','ib');on.innerHTML=ICON.onion;on.title=p.onion?'Papel cebolla: la capa se ve semitransparente. Clic para verla opaca':'Capa opaca. Clic para verla semitransparente (papel cebolla)';on.setAttribute('aria-label','Papel cebolla');on.setAttribute('aria-pressed',p.onion);
+    on.onclick=()=>{p.onion=!p.onion;buildPinBar();scheduleRender();};
+    const sp=el('button','ib');sp.innerHTML=ICON.splitv;sp.title=p.split?'Quitar la barra de comparación':'Comparar con una barra: la capa a la izquierda, la base a la derecha';sp.setAttribute('aria-label','Split');sp.setAttribute('aria-pressed',p.split);
+    sp.onclick=()=>{p.split=!p.split;if(p.split){p.onionWas=p.onion;p.onion=false;}else if(p.onionWas!=null){p.onion=p.onionWas;p.onionWas=null;}buildPinBar();scheduleRender();};
+    const x=el('button','ib');x.innerHTML=ICON.del;x.title='Sacar el pin';x.setAttribute('aria-label','Sacar el pin');x.onclick=()=>unpin(p.uid);
+    r.append(on,sp,x);playersEl.appendChild(r);
+    if(p.split){const ln=el('div','pinline');ln.dataset.uid=p.uid;ln.innerHTML='<span class="cl-a"></span><span class="cl-b"></span><i></i>';ln.querySelector('.cl-a').textContent=pinName(p.uid);
+      ln.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ln.setPointerCapture(e.pointerId);
+        const mv=ev=>{const rc=cv.getBoundingClientRect();p.s=Math.min(1,Math.max(0,(ev.clientX-rc.left)/rc.width));placePins();scheduleRender();};
+        const up=()=>{ln.removeEventListener('pointermove',mv);ln.removeEventListener('pointerup',up);};ln.addEventListener('pointermove',mv);ln.addEventListener('pointerup',up);});
+      pv.appendChild(ln);}});
+  const b=pinRow('base','<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 6 3-6 3-6-3z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>','');b.title='La base de la vista previa, siempre debajo de las capas';playersEl.appendChild(b);
+  syncPinBase();placePins();}
+function syncPinBase(){const b=playersEl.querySelector('.player.base .pln');if(!b)return;const t=previewTarget(),n=t!=null&&byId(t);const nm=n?(n.type==='output'?'Salida':pinName(t)):'Salida';if(b.textContent!==nm)b.textContent=nm;
+  pv.querySelectorAll('.pinline .cl-b').forEach(s=>{if(s.textContent!==nm)s.textContent=nm;});}
+function placePins(){const ls=pv.querySelectorAll('.pinline');if(!ls.length)return;const l=parseFloat(cv.style.left)||0,t=parseFloat(cv.style.top)||0,w=parseFloat(cv.style.width)||0,h=parseFloat(cv.style.height)||0;
+  ls.forEach((ln,i)=>{const p=pins.find(q=>q.uid===+ln.dataset.uid);if(!p)return;ln.hidden=state.showOriginal;ln.style.left=(l+w*p.s)+'px';ln.style.top=Math.max(0,t)+'px';ln.style.height=Math.min(h+Math.min(0,t),pv.clientHeight-Math.max(0,t))+'px';
+    const y=8+i*24+'px';ln.querySelectorAll('span').forEach(s=>s.style.top=y);});}
 
 /* Deshacer / rehacer */
 let hist=[],hi=-1;
@@ -2415,6 +2501,7 @@ window.addEventListener('keydown',e=>{
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&sel){e.preventDefault();const ns=[...selSet].map(byId).filter(n=>n&&n.type!=='output');const fresh=new Set();ns.forEach(n=>{const c=addNode(n.type,n.x+30,n.y+30,JSON.parse(JSON.stringify(n.params)));c.collapsed=n.collapsed;if(n.bypass)c.bypass=true;if(n.pv)c.pv=n.pv;if(images.has(n.uid))images.set(c.uid,images.get(n.uid));fresh.add(c.uid);});if(fresh.size){selSet=fresh;sel=[...fresh].pop();pushHistory();buildGraphDOM();scheduleRender();}}
   else if(e.key==='?'){e.preventDefault();toggleKeys();}
   else if(e.key==='f'||e.key==='F')frameAll();
+  else if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const u=sel!=null?sel:(previewUid&&byId(previewUid)?previewUid:null);if(u!=null)togglePin(u);else toast('Elegí un nodo para pinearlo como capa');}
   else if(e.key==='o'||e.key==='O'){if(!state.showOriginal){state.showOriginal=true;scheduleRender();}}
 });
 window.addEventListener('keyup',e=>{if(e.key==='o'||e.key==='O'){state.showOriginal=false;scheduleRender();}});
