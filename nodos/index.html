@@ -41,7 +41,8 @@ header.top{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap
 .btn svg{width:15px;height:15px;flex:none}
 .small{font-size:12px}
 .sel{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-.xsplit{position:relative;display:flex}#xmenuBtn{width:auto!important;height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;font:600 13px var(--f-display);background:var(--accent);color:var(--accent-ink)!important;border-radius:8px}#xmenuBtn:hover{filter:brightness(1.08)}#xmenuBtn svg{width:15px;height:15px}
+.xsplit{position:relative;display:flex}#ppane>.pbar.fbar .fgroup.fr{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#xmenuBtn{width:auto!important;height:36px;border-radius:10px!important;box-shadow:0 6px 20px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font:600 13px var(--f-display);background:var(--accent);color:var(--accent-ink)!important;border-radius:8px}#xmenuBtn:hover{filter:brightness(1.08)}#xmenuBtn svg{width:15px;height:15px}
 .pzbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:3px;padding:4px 6px;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:default}
 .pzbar .ib{width:25px}.pzbar .zr{width:70px}.pzbar .zl{min-width:38px;text-align:center;font:500 11.5px var(--f-mono);color:var(--muted)}
 .center.float .pzbar #orient{display:none}.xbtn{color:var(--accent)!important}.xbtn[aria-expanded="true"]{background:var(--panel-2);border-color:var(--line)}
@@ -507,7 +508,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
   <div class="kgrid">
     <h4>Mesa</h4>
     <kbd>Espacio</kbd><span>Buscar y agregar un nodo (con una ficha elegida, se conecta después)</span>
-    <kbd>Doble clic</kbd><span>En el fondo: agregar nodo · en un cable: desvío · en la miniatura: verla en la vista previa</span>
+    <kbd>Doble clic</kbd><span>En el fondo: agregar nodo · en un cable: desvío · en un nodo: pinearlo como capa en la vista previa</span>
     <kbd>Alt + arrastrar</kbd><span>Duplicar las fichas elegidas</span>
     <kbd>Ctrl + D</kbd><span>Duplicar</span>
     <kbd>Supr</kbd><span>Borrar fichas o cable</span>
@@ -1717,7 +1718,7 @@ function syncTools(){
 }
 function enterPaint(uid){paintUid=uid;previewUid=uid;ptools.hidden=false;pv.classList.add('painting');markViewing();buildGraphDOM();syncTools();scheduleRender();
   toast('Pintando en la vista previa. Espacio o clic central para mover, Esc para terminar.');}
-function exitPaint(){if(!paintUid)return;paintUid=null;stroke=null;lasso=null;plasso.setAttribute('points','');ptools.hidden=true;pv.classList.remove('painting','nocur');pcur.setAttribute('visibility','hidden');buildGraphDOM();scheduleRender();}
+function exitPaint(){if(!paintUid)return;paintUid=null;previewUid=null;markViewing();stroke=null;lasso=null;plasso.setAttribute('points','');ptools.hidden=true;pv.classList.remove('painting','nocur');pcur.setAttribute('visibility','hidden');buildGraphDOM();scheduleRender();}
 function toLayer(e,rec){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*rec.w,y:(e.clientY-r.top)/r.height*rec.h};}
 function hexRGB(h){const v=parseInt(h.slice(1),16);return[(v>>16)&255,(v>>8)&255,v&255];}
 function paintColor(){return maskMode()?'#ffffff':ptool.color;}
@@ -2015,7 +2016,7 @@ function makeNode(n){
   ports.appendChild(pins);
   if(!T.noOut){const po=el('div','pout');const dot=el('span','dot');dot.dataset.uid=n.uid;dot.dataset.dir='out';po.append(document.createTextNode('Salida'),dot);ports.appendChild(po);}else ports.appendChild(el('span'));
   d.appendChild(ports);
-  const th=el('canvas','thumb');th.title='Doble clic: ver en la vista previa';th.addEventListener('dblclick',e=>{e.stopPropagation();togglePreview(n.uid);});th.width=208;th.height=138;if(T.gbar){const tw=el('div','thw');tw.append(th,gradCtl(n,th));d.appendChild(tw);}else if(!T.swatch)d.appendChild(th);
+  const th=el('canvas','thumb');th.title='Doble clic: pinear como capa en la vista previa';th.addEventListener('dblclick',e=>{e.stopPropagation();togglePreview(n.uid);});th.width=208;th.height=138;if(T.gbar){const tw=el('div','thw');tw.append(th,gradCtl(n,th));d.appendChild(tw);}else if(!T.swatch)d.appendChild(th);
   const err=el('div','nerr');err.hidden=true;d.appendChild(err);
   const body=el('div','nb');
   if(T.image){const row=el('div','imgrow');const b=el('button','btn small','Cargar imagen…');b.onclick=()=>{nodeFileTarget=n.uid;$('#nodeFileIn').click();};
@@ -2038,7 +2039,8 @@ function markSelection(){if(sel==null&&!dragBoxActive)selSet.clear();else if(sel
   world.querySelectorAll('.node').forEach(e=>e.classList.toggle('sel',selSet.has(+e.dataset.uid)));markViewing();if(typeof placeGradEdit==='function')placeGradEdit();}
 let dragBoxActive=false;
 function markViewing(){world.querySelectorAll('.node').forEach(e=>{const v=+e.dataset.uid===previewUid;e.classList.toggle('viewing',v);});}
-function togglePreview(uid){const n=byId(uid);previewUid=(previewUid===uid||(n&&n.type==='output'))?null:uid;markViewing();scheduleRender();}
+/* La vista previa siempre muestra la Salida; doble clic en un nodo lo pinea (o lo saca) como capa */
+function togglePreview(uid){const n=byId(uid);if(!n||n.type==='output'||NT[n.type].tiny)return;togglePin(uid);}
 function refreshErrors(){world.querySelectorAll('.node').forEach(e=>{const m=errs.get(+e.dataset.uid);const x=e.querySelector('.nerr');if(!x)return;x.hidden=!m;x.textContent=m?'Error: '+m.slice(0,140):'';});}
 function deleteNodes(list){list.forEach(u=>deleteNode(u,true));selSet.clear();sel=null;pushHistory();buildGraphDOM();scheduleRender();}
 function deleteNode(uid,batch){const n=byId(uid);if(!n||n.type==='output')return;
@@ -2464,18 +2466,17 @@ function composePins(base,W,H){
     if(tmpMemo)releaseAll(tmpMemo);out.push(o);cur=o;}
   return out;}
 /* Ficha de capa: pin + nombre + papel cebolla + split + X. La del nodo que se está viendo compara contra la Salida */
-function layerChip(p,isView){const r=pinRow('pl'+(isView?' base':''),isView?ICON.monitor:ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');
-    nm.title=pinName(p.uid)+(isView?' · se está viendo en lugar de la Salida':' · clic para seleccionar el nodo');
+function layerChip(p,isView){const r=pinRow('pl'+(isView?' base':''),ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');
+    nm.title=pinName(p.uid)+(isView?' · pintando sobre este nodo':' · clic para seleccionar el nodo');
     nm.onclick=()=>{sel=p.uid;selSet=new Set([p.uid]);markSelection();};
     const btns=[];
-    if(isView){const pb=el('button','ib');pb.innerHTML=ICON.pin;pb.title='Pinear como capa y volver a ver la Salida (P)';pb.setAttribute('aria-label','Pinear');
-      pb.onclick=()=>{const u=p.uid;if(paintUid)exitPaint();previewUid=null;markViewing();if(!isPinned(u))togglePin(u);else scheduleRender();};btns.push(pb);}
+
     const on=el('button','ib');on.innerHTML=ICON.onion;const ref=isView?'la Salida':'la base';on.title=p.onion?'Papel cebolla: semitransparente sobre '+ref+'. Clic para verla opaca':'Opaca. Clic para verla semitransparente sobre '+ref+' (papel cebolla)';on.setAttribute('aria-label','Papel cebolla');on.setAttribute('aria-pressed',!!p.onion);
     on.onclick=()=>{p.onion=!p.onion;buildPinBar();scheduleRender();};
     const sp=el('button','ib');sp.innerHTML=ICON.splitv;sp.title=p.split?'Quitar la barra de comparación':'Comparar con una barra: esta capa a la izquierda, '+ref+' a la derecha';sp.setAttribute('aria-label','Dividir vista');sp.setAttribute('aria-pressed',!!p.split);
     sp.onclick=()=>{p.split=!p.split;if(p.split){p.onionWas=p.onion;p.onion=false;}else if(p.onionWas!=null){p.onion=p.onionWas;p.onionWas=null;}buildPinBar();scheduleRender();};
     const x=el('button','ib');x.innerHTML=ICON.del;
-    if(isView){x.title='Volver a la Salida';x.onclick=()=>{if(paintUid)exitPaint();previewUid=null;markViewing();scheduleRender();};}else{x.title='Sacar el pin';x.onclick=()=>unpin(p.uid);}x.setAttribute('aria-label',x.title);
+    if(isView){x.title='Terminar de pintar y volver a la Salida';x.onclick=()=>{if(paintUid)exitPaint();previewUid=null;markViewing();scheduleRender();};}else{x.title='Sacar el pin';x.onclick=()=>unpin(p.uid);}x.setAttribute('aria-label',x.title);
     r.append(...btns,on,sp,x);
     if(p.split){const ln=el('div','pinline');ln.dataset.uid=p.uid;ln.innerHTML='<span class="cl-a"></span><span class="cl-b"></span><i></i>';ln.querySelector('.cl-a').textContent=pinName(p.uid);if(isView)ln.querySelector('.cl-b').dataset.fixed='Salida';
       ln.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ln.setPointerCapture(e.pointerId);
@@ -2695,7 +2696,7 @@ graphEl.addEventListener('drop',async e=>{const f=e.dataTransfer.files&&e.dataTr
 graphEl.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault();});
 window.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)openIntoPrimary(it.getAsFile());});
 
-function exportTarget(){const n=previewUid&&byId(previewUid);return n&&n.type!=='output'?n:outputNode();}
+function exportTarget(){return outputNode();}
 function exportSize(s,uid){const doc=uid!=null&&byId(uid)?nodeDom(uid):docSize();const max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),8192);
   let W=Math.round(doc.w*s),H=Math.round(doc.h*s);const k=Math.min(1,max/Math.max(W,H));return{W:Math.round(W*k),H:Math.round(H*k),clamped:k<1};}
 async function renderFull(s,uid){const o=uid!=null&&byId(uid)?byId(uid):exportTarget();const {W,H,clamped}=exportSize(s,o.uid);const {res,memo}=evaluate(o.uid,W,H,false);present(res,W,H);releaseAll(memo);
