@@ -240,6 +240,7 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .player .pln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:150px;padding-right:3px;cursor:pointer}.player.base .pln{cursor:default}
 .player .ib{width:22px;height:22px;color:inherit;border-radius:5px}.player .ib svg{width:14px;height:14px}
 .player.pl .ib:hover{background:rgba(0,0,0,.12)}
+.player.base.vo{color:var(--fg);border-color:var(--yel)}.player.base.vo .pli{color:var(--yel)}.player.base .ib{color:var(--muted)}.player.base .ib:hover{color:var(--fg)}
 .player.pl .ib[aria-pressed="true"]{background:#1c1a10;color:var(--yel)}
 .pinline{position:absolute;width:0;z-index:3;cursor:ew-resize;touch-action:none}.pinline[hidden]{display:none}
 .pinline::before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0}
@@ -1650,9 +1651,7 @@ function renderPreview(){
   cv.classList.toggle('pix',z>rs*1.01);placeOverlay();placeCmp();placePins();syncPinBase();placeGradEdit();if(paintUid)syncTools();
   const n=t&&byId(t);
   $('#info').textContent=`${doc.w}×${doc.h} px · ${Math.round(z*100)}% · ${lastMs.toFixed(0)} ms`;
-  const tag=$('#viewingTag');
-  if(state.showOriginal){tag.hidden=false;tag.textContent='Original';}
-  else if(previewUid&&n&&n.type!=='output'){tag.hidden=false;tag.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z" fill="currentColor"/><path d="M8 6v4" stroke="var(--yel)" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="12" r=".95" fill="var(--yel)"/></svg>';tag.append('Viendo: '+NT[n.type].name+' · volver a Salida');}else tag.hidden=true;
+  $('#viewingTag').hidden=true;if(window.pinsReady){const k=viewKey();if(k!==lastViewKey){lastViewKey=k;buildPinBar();}}
   refreshErrors();scheduleThumbs();
 }
 let pwAcc=0;
@@ -2461,9 +2460,9 @@ function composePins(base,W,H){
     if(tmpMemo)releaseAll(tmpMemo);out.push(o);cur=o;}
   return out;}
 function pinRow(cls,icon,name){const r=el('div','player '+cls);const ic=el('span','pli');ic.innerHTML=icon;const nm=el('span','pln');nm.textContent=name;r.append(ic,nm);return r;}
-function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());playersEl.hidden=!pins.length;if(!pins.length)return;
+function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());const vo=viewingOther();playersEl.hidden=!pins.length&&!vo&&!state.showOriginal;if(playersEl.hidden)return;
   /* de izquierda a derecha: la base y después las capas en el orden en que se apilan */
-  const b=pinRow('base','<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 6 3-6 3-6-3z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>','');b.title='La base de la vista previa, siempre debajo de las capas';playersEl.appendChild(b);
+  const b=pinRow('base','<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 6 3-6 3-6-3z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>','');b.title=vo?'Se está viendo este nodo en lugar de la Salida':'La base de la vista previa, siempre debajo de las capas';if(vo){b.classList.add('vo');const back=el('button','ib');back.innerHTML=ICON.del;back.title='Volver a la Salida';back.setAttribute('aria-label','Volver a la Salida');back.onclick=()=>{if(paintUid)exitPaint();previewUid=null;markViewing();scheduleRender();};b.append(back);}playersEl.appendChild(b);
   pins.forEach(p=>{const r=pinRow('pl',ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');
     nm.title=pinName(p.uid)+' · '+Math.round(pinOp(p)*100)+'% · clic para seleccionar el nodo';
     nm.onclick=()=>{sel=p.uid;selSet=new Set([p.uid]);markSelection();};
@@ -2480,7 +2479,11 @@ function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline
       pv.appendChild(ln);}});
   syncPinBase();placePins();}
 function t0top(){return parseFloat(cv.style.top)||0;}
-function syncPinBase(){const b=playersEl.querySelector('.player.base .pln');if(!b)return;const t=previewTarget(),n=t!=null&&byId(t);const nm=n?(n.type==='output'?'Salida':pinName(t)):'Salida';if(b.textContent!==nm)b.textContent=nm;
+/* Lo que se ve de base: Salida, otro nodo (con "volver a Salida") u Original. Va en la misma fila que las capas */
+var lastViewKey='';window.pinsReady=true;
+function viewingOther(){if(state.showOriginal)return false;const n=previewUid&&byId(previewUid);return !!(n&&n.type!=='output');}
+function viewKey(){return [state.showOriginal?'o':'',viewingOther()?previewUid:'',pins.length].join('|');}
+function syncPinBase(){const b=playersEl.querySelector('.player.base .pln');if(!b)return;const t=previewTarget(),n=t!=null&&byId(t);const nm=state.showOriginal?'Original':n?(n.type==='output'?'Salida':pinName(t)):'Salida';if(b.textContent!==nm)b.textContent=nm;
   pv.querySelectorAll('.pinline .cl-b').forEach(s=>{if(s.textContent!==nm)s.textContent=nm;});}
 function placePins(){if(pins.length){const pt=$('#ptools');playersEl.style.top=pt.hidden?'':(pt.offsetTop+pt.offsetHeight+6)+'px';}
   const ls=pv.querySelectorAll('.pinline');if(!ls.length)return;const lt=playersEl.offsetTop+playersEl.offsetHeight-Math.max(0,t0top())+6;const l=parseFloat(cv.style.left)||0,t=parseFloat(cv.style.top)||0,w=parseFloat(cv.style.width)||0,h=parseFloat(cv.style.height)||0;
