@@ -218,7 +218,7 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .whit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
 .node{position:absolute;width:224px;background:var(--node);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);user-select:none}
 .node.sel{z-index:2;padding:0;border-radius:8px;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 18px rgba(0,0,0,.4)}
-.node.sel .prm input[type=range]{accent-color:var(--cc,var(--accent))}
+.node.sel .prm input[type=range]{accent-color:var(--cc,var(--accent));--fill:var(--cc,var(--accent))}
 .node.viewing .thumb{outline:2px dashed var(--yel);outline-offset:1px}
 .vpin{display:none;width:18px;height:18px;place-items:center;color:var(--yel);flex:none}.vpin svg{width:13px;height:13px}.node.viewing .vpin{display:grid}
 .node.viewing .nh{box-shadow:inset 0 -2px 0 var(--yel)}
@@ -275,7 +275,13 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .prm label{font-size:12px;color:#cfcabe;cursor:default}
 .lockb{display:inline-grid;place-items:center;width:20px;height:18px;margin-left:4px;vertical-align:-4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--muted);cursor:pointer;padding:0}.lockb svg{width:12px;height:12px}.lockb.on{color:var(--accent)}.lockb:hover{border-color:var(--accent)}
 .prm output{font:400 11px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.prm input[type=range]{grid-column:1/-1;width:100%;accent-color:#a29e94;margin:1px 0;height:16px}
+.prm input[type=range]{grid-column:1/-1;width:100%;accent-color:#a29e94;margin:1px 0;height:14px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.prm input[type=range],.ge-bar input[type=range]{--fill:#a29e94}
+.prm input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--fill) var(--p,50%),#45433d var(--p,50%))}
+.prm input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#ece8de;border:2px solid var(--fill);margin-top:-4px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.prm input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#45433d}.prm input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--fill)}
+.prm input[type=range]::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#ece8de;border:2px solid var(--fill)}
+.prm input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
 .prm.full,.prm.inl2{display:grid}.prm.inl2{grid-template-columns:minmax(0,1fr) auto auto}.prm .unit{font:400 11px var(--f-mono);color:var(--muted)}
 .numin{width:76px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font:12px var(--f-mono);text-align:right}
 .txin{grid-column:1/-1;width:100%;resize:vertical;min-height:40px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:13px var(--f-body);color:var(--fg)}
@@ -1091,10 +1097,14 @@ const NT={
    float e=clamp(length(vec2(gx,gy))*p_gain*.25,0.,1.);vec3 c=p_color>.5?texture(u_t0,uv).rgb*e:vec3(e);
    if(p_inv>.5)c=p_color>.5?mix(vec3(1.),texture(u_t0,uv).rgb,e):vec3(1.-e);return vec4(c,1.);}`},
  transform:{name:'Transformar',cat:'basicos',desc:'Escala, rota, mueve o repite',inputs:[{k:'in',l:'Entrada'}],
-  params:[R('scale','Escala',.1,4,1,.01),Object.assign(R('sy','Escala vertical',.1,4,1,.01),{show:P=>!+P.lock}),Object.assign(B('lock','Proporción fija',1),{hid:1}),R('rot','Rotación',-180,180,0,1,'°'),R('tx','Mover X',-1,1,0,.005),R('ty','Mover Y',-1,1,0,.005),B('tile','Repetir'),B('flip','Espejar'),S('interp','Remuestreo',['Por aproximación','Bilineal','Alta calidad'],2)],
+  /* Mantener proporción: al mover una escala, la otra la acompaña con la relación que tenían */
+  onParam(P,k,n){if(k!=='scale'&&k!=='sy'&&k!=='lock')return;if(k==='lock'||!+P.lock){P._ry=+P.scale?+P.sy/+P.scale:1;return;}const r=+P._ry||1;
+    const o=k==='scale'?'sy':'scale',v=k==='scale'?+P.scale*r:+P.sy/r;const T=NT.transform.params.find(q=>q.k===o);P[o]=+Math.min(T.max,Math.max(T.min,v)).toFixed(3);
+    const row=world.querySelector(`.node[data-uid="${n.uid}"] .prm[data-k="${o}"]`);if(row){const i=row.querySelector('input[type=range]');i.value=P[o];rangeP(i);row.querySelector('output').textContent=fmt(T,P[o]);}},
+  params:[R('scale','Escala horizontal',.1,4,1,.01),R('sy','Escala vertical',.1,4,1,.01),R('rot','Rotación',-180,180,0,1,'°'),R('tx','Mover X',-1,1,0,.005),R('ty','Mover Y',-1,1,0,.005),B('tile','Repetir'),B('flip','Espejar'),B('lock','Mantener proporción',1),Object.assign(R('_ry','',.001,1000,1,.001),{hid:1}),S('interp','Remuestreo',['Por aproximación','Bilineal','Alta calidad'],2)],
   /* Si la entrada es directamente un nodo Imagen, se muestrea la foto original (un solo remuestreo, como rasterizar). */
   glsl:`uniform vec2 u_tsz;uniform int u_direct;uniform vec2 u_isz;
-  vec2 mapP(vec2 uv){float asp=u_res.x/u_res.y;vec2 p=(uv-.5-vec2(p_tx,p_ty))*vec2(asp,1.);p=rot(p,-radians(p_rot))/vec2(p_scale,p_lock>.5?p_scale:p_sy);p.x/=asp;p+=.5;if(p_flip>.5)p.x=1.-p.x;
+  vec2 mapP(vec2 uv){float asp=u_res.x/u_res.y;vec2 p=(uv-.5-vec2(p_tx,p_ty))*vec2(asp,1.);p=rot(p,-radians(p_rot))/vec2(p_scale,p_sy);p.x/=asp;p+=.5;if(p_flip>.5)p.x=1.-p.x;
    if(p_tile>.5)p=fract(p);if(u_direct==1)p=(p-.5)*(u_res/max(u_scale,1e-4))/u_isz+.5;return p;}
   bool outside(vec2 p){return p.x<0.||p.y<0.||p.x>1.||p.y>1.;}
   vec4 tap(vec2 q,float lod){return outside(q)?vec4(0.):(u_direct==1?textureLod(u_img,q,lod):textureLod(u_t0,q,0.));}
@@ -2176,19 +2186,14 @@ function gradCtl(n,th){const P=n.params;const w=el('div','gguide');const NS='htt
     h.addEventListener('dblclick',e=>{e.stopPropagation();if(k==='m'){P.mid=.5;upd(true);return;}geStop=k;col.value=k==='a'?P.c1:P.c2;col.click();});});
   col.oninput=()=>{P[geStop==='a'?'c1':'c2']=col.value;upd(false);};col.onchange=()=>upd(true);
   requestAnimationFrame(draw);return w;}
+function rangeP(i){i.style.setProperty('--p',((+i.value-+i.min)/((+i.max-+i.min)||1)*100)+'%');}
 function paramCtl(p,n){
-  const w=el('div','prm'+(p.k==='_mix'?' strong':''));const id='c'+(++ctlId);
+  const w=el('div','prm'+(p.k==='_mix'?' strong':''));w.dataset.k=p.k;const id='c'+(++ctlId);
   const lab=el('label',null,p.l);lab.htmlFor=id;w.appendChild(lab);
-  if(n.type==='transform'&&p.k==='scale'){const lk=!!+n.params.lock;if(!lk)lab.textContent='Escala horizontal';
-    const b=el('button','lockb'+(lk?' on':''));b.type='button';b.setAttribute('aria-pressed',lk);b.title=lk?'Proporción fija: clic para escalar horizontal y vertical por separado':'Clic para volver a escalar parejo';b.setAttribute('aria-label','Candado de proporción');
-    b.innerHTML=lk?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7"/></svg>';
-    b.addEventListener('pointerdown',e=>e.stopPropagation());
-    b.onclick=e=>{e.preventDefault();e.stopPropagation();const P=n.params;P.lock=+P.lock?0:1;P.sy=P.scale;pushHistory();buildGraphDOM();scheduleRender();};
-    lab.append(' ',b);}
   const stop=e=>e.stopPropagation();
   let inp;
-  if(p.t==='r'){const out=el('output',null,fmt(p,n.params[p.k]));inp=el('input');inp.type='range';inp.min=p.min;inp.max=p.max;inp.step=p.st;inp.value=n.params[p.k];
-    inp.oninput=()=>{n.params[p.k]=+inp.value;out.textContent=fmt(p,inp.value);paramHook(n,p);scheduleRender();};inp.onchange=pushHistory;
+  if(p.t==='r'){const out=el('output',null,fmt(p,n.params[p.k]));inp=el('input');inp.type='range';inp.min=p.min;inp.max=p.max;inp.step=p.st;inp.value=n.params[p.k];rangeP(inp);
+    inp.oninput=()=>{n.params[p.k]=+inp.value;rangeP(inp);out.textContent=fmt(p,inp.value);paramHook(n,p);scheduleRender();};inp.onchange=pushHistory;
     const reset=()=>{inp.value=p.d;inp.oninput();pushHistory();};inp.ondblclick=reset;lab.ondblclick=reset;w.append(out,inp);}
   else if(p.t==='n'){inp=el('input','numin');inp.type='number';inp.min=p.min;inp.max=p.max;inp.step=1;inp.value=n.params[p.k];
     inp.onchange=()=>{let v=Math.round(+inp.value);if(!isFinite(v))v=p.d;v=Math.min(p.max,Math.max(p.min,v));inp.value=v;n.params[p.k]=v;paramHook(n,p);scheduleRender();pushHistory();};
@@ -2199,7 +2204,7 @@ function paramCtl(p,n){
     if(n.type!=='eyedrop'){w.classList.add('pc');w.dataset.port='p:'+p.k;const dot=el('span','dot');dot.dataset.uid=n.uid;dot.dataset.port='p:'+p.k;dot.dataset.dir='in';dot.title='Conectá acá un color de un Cuentagotas';w.prepend(dot);
       if(isLinked(n.uid,p.k)){w.classList.add('lk');inp.disabled=true;inp.title='Viene del Cuentagotas. Desconectá el cable para elegirlo a mano';}}}
   else if(p.t==='s'){inp=el('select');p.opts.forEach((o,i)=>{const op=el('option',null,o);op.value=i;inp.appendChild(op);});inp.value=n.params[p.k];inp.onchange=()=>{n.params[p.k]=+inp.value;paramHook(n,p);if(NT[n.type].params.some(q=>q.gk===p.k||q.show))buildGraphDOM();scheduleRender();pushHistory();};w.appendChild(inp);}
-  else{inp=el('input');inp.type='checkbox';inp.checked=!!+n.params[p.k];inp.onchange=()=>{n.params[p.k]=inp.checked?1:0;scheduleRender();pushHistory();};w.appendChild(inp);}
+  else{inp=el('input');inp.type='checkbox';inp.checked=!!+n.params[p.k];inp.onchange=()=>{n.params[p.k]=inp.checked?1:0;paramHook(n,p);scheduleRender();pushHistory();};w.appendChild(inp);}
   inp.id=id;inp.addEventListener('pointerdown',stop);
   return w;
 }
@@ -2503,7 +2508,7 @@ const BUILTIN_G=[
  {n:'Glitch digital',g:chainGraph([['glitch'],['chroma',{mode:1,amt:5}],['noise',{amt:.08}]])}
 ];
 /* Grafos viejos: Mezclar con escala/posición pasa a un Transformar antes del frente */
-function migrateGraph(g){if(!g||!g.nodes)return g;let next=Math.max(0,...g.nodes.map(n=>n.uid))+1;g.edges=g.edges||[];
+function migrateGraph(g){if(!g||!g.nodes)return g;g.nodes.forEach(n=>{if(n.type==='transform'&&n.params&&n.params.sy==null){n.params.sy=n.params.scale==null?1:n.params.scale;n.params.lock=1;}});let next=Math.max(0,...g.nodes.map(n=>n.uid))+1;g.edges=g.edges||[];
   g.nodes.slice().forEach(n=>{if(n.type!=='blend'||!n.params)return;const P=n.params,sc=P.scale==null?1:+P.scale,tx=+P.tx||0,ty=+P.ty||0;if(sc===1&&!tx&&!ty)return;
     const e=g.edges.find(e=>e.to===n.uid&&e.port==='b');delete P.scale;delete P.tx;delete P.ty;if(!e)return;
     const t={uid:next++,type:'transform',x:(n.x||0)-240,y:(n.y||0)+200,params:{scale:sc,tx,ty}};g.nodes.push(t);g.edges.push({from:e.from,to:t.uid,port:'in'});e.from=t.uid;});
