@@ -273,6 +273,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .nerr{color:var(--danger);font-size:11.5px;padding:0 10px 6px}
 .prm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
 .prm label{font-size:12px;color:#cfcabe;cursor:default}
+.lockb{display:inline-grid;place-items:center;width:20px;height:18px;margin-left:4px;vertical-align:-4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--muted);cursor:pointer;padding:0}.lockb svg{width:12px;height:12px}.lockb.on{color:var(--accent)}.lockb:hover{border-color:var(--accent)}
 .prm output{font:400 11px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .prm input[type=range]{grid-column:1/-1;width:100%;accent-color:#a29e94;margin:1px 0;height:16px}
 .prm.full,.prm.inl2{display:grid}.prm.inl2{grid-template-columns:minmax(0,1fr) auto auto}.prm .unit{font:400 11px var(--f-mono);color:var(--muted)}
@@ -1090,10 +1091,10 @@ const NT={
    float e=clamp(length(vec2(gx,gy))*p_gain*.25,0.,1.);vec3 c=p_color>.5?texture(u_t0,uv).rgb*e:vec3(e);
    if(p_inv>.5)c=p_color>.5?mix(vec3(1.),texture(u_t0,uv).rgb,e):vec3(1.-e);return vec4(c,1.);}`},
  transform:{name:'Transformar',cat:'basicos',desc:'Escala, rota, mueve o repite',inputs:[{k:'in',l:'Entrada'}],
-  params:[R('scale','Escala',.1,4,1,.01),R('rot','Rotación',-180,180,0,1,'°'),R('tx','Mover X',-1,1,0,.005),R('ty','Mover Y',-1,1,0,.005),B('tile','Repetir'),B('flip','Espejar'),S('interp','Remuestreo',['Por aproximación','Bilineal','Alta calidad'],2)],
+  params:[R('scale','Escala',.1,4,1,.01),Object.assign(R('sy','Escala vertical',.1,4,1,.01),{show:P=>!+P.lock}),Object.assign(B('lock','Proporción fija',1),{hid:1}),R('rot','Rotación',-180,180,0,1,'°'),R('tx','Mover X',-1,1,0,.005),R('ty','Mover Y',-1,1,0,.005),B('tile','Repetir'),B('flip','Espejar'),S('interp','Remuestreo',['Por aproximación','Bilineal','Alta calidad'],2)],
   /* Si la entrada es directamente un nodo Imagen, se muestrea la foto original (un solo remuestreo, como rasterizar). */
   glsl:`uniform vec2 u_tsz;uniform int u_direct;uniform vec2 u_isz;
-  vec2 mapP(vec2 uv){float asp=u_res.x/u_res.y;vec2 p=(uv-.5-vec2(p_tx,p_ty))*vec2(asp,1.);p=rot(p,-radians(p_rot))/p_scale;p.x/=asp;p+=.5;if(p_flip>.5)p.x=1.-p.x;
+  vec2 mapP(vec2 uv){float asp=u_res.x/u_res.y;vec2 p=(uv-.5-vec2(p_tx,p_ty))*vec2(asp,1.);p=rot(p,-radians(p_rot))/vec2(p_scale,p_lock>.5?p_scale:p_sy);p.x/=asp;p+=.5;if(p_flip>.5)p.x=1.-p.x;
    if(p_tile>.5)p=fract(p);if(u_direct==1)p=(p-.5)*(u_res/max(u_scale,1e-4))/u_isz+.5;return p;}
   bool outside(vec2 p){return p.x<0.||p.y<0.||p.x>1.||p.y>1.;}
   vec4 tap(vec2 q,float lod){return outside(q)?vec4(0.):(u_direct==1?textureLod(u_img,q,lod):textureLod(u_t0,q,0.));}
@@ -2178,6 +2179,12 @@ function gradCtl(n,th){const P=n.params;const w=el('div','gguide');const NS='htt
 function paramCtl(p,n){
   const w=el('div','prm'+(p.k==='_mix'?' strong':''));const id='c'+(++ctlId);
   const lab=el('label',null,p.l);lab.htmlFor=id;w.appendChild(lab);
+  if(n.type==='transform'&&p.k==='scale'){const lk=!!+n.params.lock;if(!lk)lab.textContent='Escala horizontal';
+    const b=el('button','lockb'+(lk?' on':''));b.type='button';b.setAttribute('aria-pressed',lk);b.title=lk?'Proporción fija: clic para escalar horizontal y vertical por separado':'Clic para volver a escalar parejo';b.setAttribute('aria-label','Candado de proporción');
+    b.innerHTML=lk?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7"/></svg>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();const P=n.params;P.lock=+P.lock?0:1;P.sy=P.scale;pushHistory();buildGraphDOM();scheduleRender();};
+    lab.append(' ',b);}
   const stop=e=>e.stopPropagation();
   let inp;
   if(p.t==='r'){const out=el('output',null,fmt(p,n.params[p.k]));inp=el('input');inp.type='range';inp.min=p.min;inp.max=p.max;inp.step=p.st;inp.value=n.params[p.k];
