@@ -41,7 +41,7 @@ header.top{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap
 .btn svg{width:15px;height:15px;flex:none}
 .small{font-size:12px}
 .sel{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-.xsplit{position:relative;display:flex}#xmenuBtn{width:auto!important;display:inline-flex;align-items:center;gap:6px;padding:0 9px;font:600 12.5px var(--f-display)}#xmenuBtn svg{width:15px;height:15px}
+.xsplit{position:relative;display:flex}#xmenuBtn{width:auto!important;height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;font:600 13px var(--f-display);background:var(--accent);color:var(--accent-ink)!important;border-radius:8px}#xmenuBtn:hover{filter:brightness(1.08)}#xmenuBtn svg{width:15px;height:15px}
 .pzbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:3px;padding:4px 6px;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:default}
 .pzbar .ib{width:25px}.pzbar .zr{width:70px}.pzbar .zl{min-width:38px;text-align:center;font:500 11.5px var(--f-mono);color:var(--muted)}
 .center.float .pzbar #orient{display:none}.xbtn{color:var(--accent)!important}.xbtn[aria-expanded="true"]{background:var(--panel-2);border-color:var(--line)}
@@ -230,18 +230,21 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .node.pinned{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 6px 18px rgba(0,0,0,.35)}
 .node.pinned.sel{box-shadow:0 0 0 1px var(--yel),0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.4)}
 .nh .pinb{visibility:hidden;color:var(--muted)}.node:hover .pinb,.nh .pinb:focus-visible{visibility:visible}.node.pinned .pinb{visibility:visible;color:var(--yel)}
-.players{pointer-events:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;cursor:default}.players[hidden]{display:none}
+.players{pointer-events:auto;display:flex;flex-direction:row;flex-wrap:wrap;row-gap:5px;align-items:center;gap:6px;min-width:0;max-width:100%;cursor:default;padding:5px 6px 5px 14px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.players[hidden]{display:none}
+#ppane>.pbar .players{flex:0 1 auto}.players>*{flex:none}.sbar[hidden]{display:none!important}.pzbar .pxs{font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap;padding:0 4px 0 8px;border-left:1px solid var(--line);margin-left:3px;font-variant-numeric:tabular-nums}
+.players .pvt{font:600 14px var(--f-display);color:var(--fg);white-space:nowrap;padding-right:2px;min-height:28px;display:flex;align-items:center}.players .psep{color:var(--muted);font:500 14px var(--f-mono);padding:0 1px}
+.center.float .players{background:none;border:0;box-shadow:none;padding-left:4px}
 #ppane>.pbar .fgroup.fl[hidden]{display:none}
-#ppane>.pbar.fbar{flex-wrap:nowrap;align-items:flex-start}#ppane>.pbar .players{flex:1 1 auto}#ppane>.pbar .fgroup.fr{flex:none}
-.player{display:flex;align-items:center;gap:3px;padding:2px 3px 2px 6px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:600 11.5px var(--f-mono);min-width:0;height:28px}
+#ppane>.pbar.fbar{flex-wrap:nowrap;align-items:flex-start}#ppane>.pbar .fgroup.fr{flex:none}
+.player{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:7px;font:600 12.5px var(--f-mono);min-width:0;height:28px}
 .player.pl{background:var(--yel);color:#1c1a10}
 .player.base{background:var(--yel);color:#1c1a10}
-.player .pli{display:grid;place-items:center;width:16px;height:16px;flex:none}.player .pli svg{width:12px;height:12px}
+.player .pli{display:grid;place-items:center;width:18px;height:18px;flex:none}.player .pli svg{width:14px;height:14px}
 .player .pln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:150px;padding-right:3px;cursor:pointer}.player.base .pln{cursor:default}
 .player .ib{width:22px;height:22px;color:inherit;border-radius:5px}.player .ib svg{width:14px;height:14px}
 .player.pl .ib:hover{background:rgba(0,0,0,.12)}
 .player.base .ib:hover{background:rgba(0,0,0,.12)}
-.player.pl .ib[aria-pressed="true"]{background:#1c1a10;color:var(--yel)}
+.player.pl .ib[aria-pressed="true"]{background:rgba(0,0,0,.2)}
 .pinline{position:absolute;width:0;z-index:3;cursor:ew-resize;touch-action:none}.pinline[hidden]{display:none}
 .pinline::before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0}
 .pinline i{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--yel);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
@@ -462,7 +465,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         <div class="xsplit" id="xsplit"><button class="ib xbtn" id="xmenuBtn" aria-haspopup="menu" aria-expanded="false" title="Exportar" aria-label="Exportar">Exportar<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8.5M4.8 7.3 8 10.5l3.2-3.2M2.5 13.5h11"/></svg></button>
           <div class="xmenu" id="xmenu" role="menu" hidden>
             <button role="menuitem" id="copyBtn" title="Para pegar en Photoshop con Ctrl+V"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>Copiar imagen</button>
-            <button role="menuitem" id="exportBtn" title="PNG del nodo Salida en resolución completa. Con Shift: más formatos y opciones"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5"/></svg>Guardar PNG</button>
+            <button role="menuitem" id="exportBtn" title="PNG de lo que se ve en la vista previa (sin las capas pineadas), en resolución completa. Con Shift: más formatos y opciones"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5"/></svg>Guardar PNG</button>
             <button role="menuitem" id="psdAllBtn" title="Un .psd con cada nodo como capa"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 6 3-6 3-6-3z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>Guardar lote PSD</button>
             <button role="menuitem" data-for="batchIn" title="Aplica el grafo a varias imágenes y las guarda en un .zip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4.5" y="2" width="9.5" height="9.5" rx="1"/><path d="M2 4.5v9.5h9.5"/></svg>Guardar lote ZIP…</button>
           </div>
@@ -489,7 +492,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
           <button class="btn small primary" id="ptDone" title="Terminar (Esc)">Listo</button>
         </div>
       </div>
-      <div class="pbar" style="border-top:1px solid var(--line);border-bottom:0">
+      <div class="pbar sbar" hidden style="border-top:1px solid var(--line);border-bottom:0">
         <button class="btn small" id="cmpBtn" title="Mantené apretado (o la tecla O) para ver la imagen sin filtros">Mantener: original</button>
         <div class="seed"><span class="lbl">Semilla</span><input type="number" id="seed" value="1" min="0" max="9999" aria-label="Semilla aleatoria"><button class="ib" id="dice" title="Nueva semilla" aria-label="Nueva semilla"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><circle cx="5.5" cy="5.5" r=".9" fill="currentColor"/><circle cx="10.5" cy="10.5" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></svg></button></div>
         <span class="sp"></span>
@@ -1649,7 +1652,7 @@ function renderPreview(){
   $('#pzl').textContent=Math.round(z*100)+'%';{const zr=$('#pzr');if(document.activeElement!==zr)zr.value=Math.round(z*4)*25;}
   cv.classList.toggle('pix',z>rs*1.01);placeOverlay();placeCmp();placePins();syncPinBase();placeGradEdit();if(paintUid)syncTools();
   const n=t&&byId(t);
-  $('#info').textContent=`${doc.w}×${doc.h} px · ${Math.round(z*100)}% · ${lastMs.toFixed(0)} ms`;
+  $('#info').textContent=`${doc.w}×${doc.h} px · ${Math.round(z*100)}% · ${lastMs.toFixed(0)} ms`;{const px=$('#pxs');if(px){const S=exportSize(state.exportScale,exportTarget().uid);px.textContent=`${S.W}×${S.H} px`;}}
   $('#viewingTag').hidden=true;if(window.pinsReady){const k=viewKey();if(k!==lastViewKey){lastViewKey=k;buildPinBar();}}
   refreshErrors();scheduleThumbs();
 }
@@ -2458,10 +2461,12 @@ function composePins(base,W,H){
     if(tmpMemo)releaseAll(tmpMemo);out.push(o);cur=o;}
   return out;}
 function pinRow(cls,icon,name){const r=el('div','player '+cls);const ic=el('span','pli');ic.innerHTML=icon;const nm=el('span','pln');nm.textContent=name;r.append(ic,nm);return r;}
-function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());const vo=viewingOther();playersEl.hidden=!pins.length&&!vo&&!state.showOriginal;if(playersEl.hidden)return;
+function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());const vo=viewingOther(),orig=state.showOriginal;playersEl.hidden=false;playersEl.append(el('span','pvt','Vista previa'));const sep=()=>{const x=el('span','psep','>');x.setAttribute('aria-hidden','true');playersEl.append(x);};
   /* de izquierda a derecha: la base y después las capas en el orden en que se apilan */
-  const b=pinRow('base','<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 6 3-6 3-6-3z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>','');b.title=vo?'Se está viendo este nodo en lugar de la Salida':'La base de la vista previa, siempre debajo de las capas';if(vo){b.classList.add('vo');const back=el('button','ib');back.innerHTML=ICON.del;back.title='Volver a la Salida';back.setAttribute('aria-label','Volver a la Salida');back.onclick=()=>{if(paintUid)exitPaint();previewUid=null;markViewing();scheduleRender();};b.append(back);}playersEl.appendChild(b);
-  pins.forEach(p=>{const r=pinRow('pl',ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');
+  /* Vista previa > [nodo que se está viendo, si no es la Salida] > capa > capa */
+  if(vo||orig){sep();const b=pinRow('base','<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.8" y="3" width="12.4" height="8.4" rx="1.2"/><path d="M5.5 13.6h5"/></svg>','');b.title=orig?'Imagen original sin filtros':'Se está viendo este nodo en lugar de la Salida';
+    if(vo){const back=el('button','ib');back.innerHTML=ICON.del;back.title='Volver a la Salida';back.setAttribute('aria-label','Volver a la Salida');back.onclick=()=>{if(paintUid)exitPaint();previewUid=null;markViewing();scheduleRender();};b.append(back);}playersEl.appendChild(b);}
+  pins.forEach(p=>{sep();const r=pinRow('pl',ICON.pin,pinName(p.uid));const nm=r.querySelector('.pln');
     nm.title=pinName(p.uid)+' · '+Math.round(pinOp(p)*100)+'% · clic para seleccionar el nodo';
     nm.onclick=()=>{sel=p.uid;selSet=new Set([p.uid]);markSelection();};
     const on=el('button','ib');on.innerHTML=ICON.onion;on.title=p.onion?'Papel cebolla: la capa se ve semitransparente. Clic para verla opaca':'Capa opaca. Clic para verla semitransparente (papel cebolla)';on.setAttribute('aria-label','Papel cebolla');on.setAttribute('aria-pressed',p.onion);
@@ -2541,10 +2546,10 @@ $('#floatBtn').onclick=()=>setFloat(!center.classList.contains('float'));
 $('#gpane>.pbar .fr').append($('#lvBar'));$('#ppane>.pbar .fr').append($('#xsplit'));
 /* Vista previa: arriba solo Exportar; zoom, ventana flotante y orientación en una barra centrada abajo; A/B junto a "Mantener: original" */
 {const zb=document.createElement('div');zb.className='pzbar';zb.id='pzbar';zb.setAttribute('role','toolbar');zb.setAttribute('aria-label','Zoom de la vista previa');
-  ['#zoomSeg','#pzOut','#pzr','#pzl','#pzIn','#floatBtn','#orient'].forEach(q=>zb.append($(q)));
+  ['#zoomSeg','#pzOut','#pzr','#pzl','#pzIn','#floatBtn','#orient'].forEach(q=>zb.append($(q)));{const px=document.createElement('span');px.className='pxs';px.id='pxs';px.title='Tamaño de la salida en píxeles (lo que se exporta)';zb.append(px);}
   ['pointerdown','dblclick','wheel'].forEach(t=>zb.addEventListener(t,e=>e.stopPropagation()));$('#pv').append(zb);
   /* arriba: a la izquierda la fila de capas (en lugar del título), a la derecha solo Exportar */
-  const top=$('#ppane>.pbar');top.querySelector('.fgroup.fl').hidden=true;top.querySelector('.fgroup.fr').before(playersEl);}
+  const top=$('#ppane>.pbar');top.querySelector('.fgroup.fl').hidden=true;top.querySelector('.fgroup.fl').after(playersEl);}
 (()=>{const P=$('#ppane'),bar=P.querySelector('.pbar');let d=null;
   bar.addEventListener('pointerdown',e=>{if(!center.classList.contains('float')||e.button!==0||e.target.closest('button,select,input,.seg'))return;d={sx:e.clientX,sy:e.clientY,x:fl.x,y:fl.y};bar.setPointerCapture(e.pointerId);});
   bar.addEventListener('pointermove',e=>{if(!d)return;fl.x=d.x+e.clientX-d.sx;fl.y=d.y+e.clientY-d.sy;placeFloat();});
@@ -2677,13 +2682,14 @@ graphEl.addEventListener('drop',async e=>{const f=e.dataTransfer.files&&e.dataTr
 graphEl.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault();});
 window.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)openIntoPrimary(it.getAsFile());});
 
-function exportSize(s){const doc=docSize();const max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),8192);
+function exportTarget(){const n=previewUid&&byId(previewUid);return n&&n.type!=='output'?n:outputNode();}
+function exportSize(s,uid){const doc=uid!=null&&byId(uid)?nodeDom(uid):docSize();const max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),8192);
   let W=Math.round(doc.w*s),H=Math.round(doc.h*s);const k=Math.min(1,max/Math.max(W,H));return{W:Math.round(W*k),H:Math.round(H*k),clamped:k<1};}
-async function renderFull(s){const o=outputNode();const {W,H,clamped}=exportSize(s);const {res,memo}=evaluate(o.uid,W,H,false);present(res,W,H);releaseAll(memo);
+async function renderFull(s,uid){const o=uid!=null&&byId(uid)?byId(uid):exportTarget();const {W,H,clamped}=exportSize(s,o.uid);const {res,memo}=evaluate(o.uid,W,H,false);present(res,W,H);releaseAll(memo);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));trimPool(true);return{blob,W,H,clamped};}
 function busy(on,txt){const b=$('#busy');b.hidden=!on;if(txt)b.textContent=txt;}
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-$('#exportBtn').onclick=async()=>{const o=outputNode();if(!o)return;if(!edgeInto(o.uid,'in')){toast('Conectá algo al nodo Salida para exportar');return;}
+$('#exportBtn').onclick=async()=>{const o=exportTarget();if(!o)return;if(o.type==='output'&&!edgeInto(o.uid,'in')){toast('Conectá algo al nodo Salida para exportar');return;}
   busy(true,'Exportando en resolución completa…');await nextFrame();
   try{const {blob,W,H,clamped}=await renderFull(state.exportScale);busy(false);renderPreview();
     if(!blob){toast('No se pudo generar el PNG (memoria de la GPU)');return;}if(clamped)toast(`Se limitó a ${W}×${H} px por la GPU`);
@@ -2694,7 +2700,7 @@ $('#batchIn').onchange=async e=>{const files=[...e.target.files].filter(f=>f.typ
   const p=primaryImageNode();if(!p){toast('El grafo necesita un nodo Imagen');return;}
   const keep=images.get(p.uid);const zip=new JSZip();let i=0;
   try{for(const f of files){i++;busy(true,`Lote: ${i} de ${files.length}…`);await nextFrame();
-      const im=await loadImageFile(f);const rec=makeSourceTex(im);images.set(p.uid,rec);const {blob}=await renderFull(state.exportScale);images.set(p.uid,keep);gl.deleteTexture(rec.tex);
+      const im=await loadImageFile(f);const rec=makeSourceTex(im);images.set(p.uid,rec);const {blob}=await renderFull(state.exportScale,outputNode().uid);images.set(p.uid,keep);gl.deleteTexture(rec.tex);
       if(blob)zip.file(f.name.replace(/\.[^.]+$/,'')+'-filtros.png',blob);}
     busy(true,'Comprimiendo…');const out=await zip.generateAsync({type:'blob'});busy(false);renderPreview();await saveFile(`lote-filtros-${files.length}.zip`,out);}
   catch(err){images.set(p.uid,keep);busy(false);renderPreview();toast('Error en el lote: '+err.message);}};
