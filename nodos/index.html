@@ -209,7 +209,6 @@ aside.lib{grid-area:lib;min-height:0;overflow:auto;background:var(--panel);borde
 .cmpline i::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .cmpline span{position:absolute;top:8px;font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:3px;white-space:nowrap}
 .cmpline .cl-a{right:10px}.cmpline .cl-b{left:10px}
-#cmpSplit[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .selbox{position:absolute;border:1px solid var(--accent);background:rgba(79,195,211,.1);pointer-events:none;z-index:4}
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
 svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -231,16 +230,17 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .node.pinned{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 6px 18px rgba(0,0,0,.35)}
 .node.pinned.sel{box-shadow:0 0 0 1px var(--yel),0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.4)}
 .nh .pinb{visibility:hidden;color:var(--muted)}.node:hover .pinb,.nh .pinb:focus-visible{visibility:visible}.node.pinned .pinb{visibility:visible;color:var(--yel)}
-.players{position:absolute;left:10px;top:58px;z-index:4;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;max-width:calc(100% - 20px);cursor:default}.players[hidden]{display:none}
-.center.float .players{top:8px}
+.players{pointer-events:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;cursor:default}.players[hidden]{display:none}
+#ppane>.pbar .fgroup.fl[hidden]{display:none}
+#ppane>.pbar.fbar{flex-wrap:nowrap;align-items:flex-start}#ppane>.pbar .players{flex:1 1 auto}#ppane>.pbar .fgroup.fr{flex:none}
 .player{display:flex;align-items:center;gap:3px;padding:2px 3px 2px 6px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:600 11.5px var(--f-mono);min-width:0;height:28px}
 .player.pl{background:var(--yel);color:#1c1a10}
-.player.base{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);color:var(--muted)}
+.player.base{background:var(--yel);color:#1c1a10}
 .player .pli{display:grid;place-items:center;width:16px;height:16px;flex:none}.player .pli svg{width:12px;height:12px}
 .player .pln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:150px;padding-right:3px;cursor:pointer}.player.base .pln{cursor:default}
 .player .ib{width:22px;height:22px;color:inherit;border-radius:5px}.player .ib svg{width:14px;height:14px}
 .player.pl .ib:hover{background:rgba(0,0,0,.12)}
-.player.base.vo{color:var(--fg);border-color:var(--yel)}.player.base.vo .pli{color:var(--yel)}.player.base .ib{color:var(--muted)}.player.base .ib:hover{color:var(--fg)}
+.player.base .ib:hover{background:rgba(0,0,0,.12)}
 .player.pl .ib[aria-pressed="true"]{background:#1c1a10;color:var(--yel)}
 .pinline{position:absolute;width:0;z-index:3;cursor:ew-resize;touch-action:none}.pinline[hidden]{display:none}
 .pinline::before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0}
@@ -454,7 +454,6 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         <h3>Vista previa</h3>
         <button class="viewing-tag" id="viewingTag" hidden title="Volver a la salida"></button>
         <span class="sp"></span>
-        <button class="btn ghost small" id="cmpSplit" aria-pressed="false" title="Compara la imagen original con el resultado, con una barra que se arrastra">A/B</button>
         <div class="seg" id="zoomSeg" role="group" aria-label="Zoom de la vista previa">
           <button data-z="fit" aria-pressed="true" title="Ajustar a la ventana (doble clic en la vista previa)" aria-label="Ajustar a la ventana"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" style="display:block"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/><rect x="5" y="5" width="6" height="6" rx=".8"/></svg></button>
         </div>
@@ -2424,7 +2423,6 @@ function placeCmp(){const on=state.cmp&&!state.showOriginal&&!paintUid&&primaryI
 cmpLine.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();cmpLine.setPointerCapture(e.pointerId);cmpLine.classList.add('on');
   const mv=ev=>{const r=cv.getBoundingClientRect();state.split=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));placeCmp();scheduleRender();};
   const up=()=>{cmpLine.classList.remove('on');cmpLine.removeEventListener('pointermove',mv);cmpLine.removeEventListener('pointerup',up);};cmpLine.addEventListener('pointermove',mv);cmpLine.addEventListener('pointerup',up);});
-$('#cmpSplit').onclick=()=>{state.cmp=!state.cmp;$('#cmpSplit').setAttribute('aria-pressed',state.cmp);scheduleRender();};
 /* ============================================================
    Capas pineadas: la Salida (o lo que se esté viendo) queda de base y se le superponen hasta 2 nodos.
    Papel cebolla: 50% con un pin, 35% cada uno con dos; apagado, la capa va opaca. Split: barra vertical
@@ -2485,10 +2483,10 @@ function viewingOther(){if(state.showOriginal)return false;const n=previewUid&&b
 function viewKey(){return [state.showOriginal?'o':'',viewingOther()?previewUid:'',pins.length].join('|');}
 function syncPinBase(){const b=playersEl.querySelector('.player.base .pln');if(!b)return;const t=previewTarget(),n=t!=null&&byId(t);const nm=state.showOriginal?'Original':n?(n.type==='output'?'Salida':pinName(t)):'Salida';if(b.textContent!==nm)b.textContent=nm;
   pv.querySelectorAll('.pinline .cl-b').forEach(s=>{if(s.textContent!==nm)s.textContent=nm;});}
-function placePins(){if(pins.length){const pt=$('#ptools');playersEl.style.top=pt.hidden?'':(pt.offsetTop+pt.offsetHeight+6)+'px';}
-  const ls=pv.querySelectorAll('.pinline');if(!ls.length)return;const lt=playersEl.offsetTop+playersEl.offsetHeight-Math.max(0,t0top())+6;const l=parseFloat(cv.style.left)||0,t=parseFloat(cv.style.top)||0,w=parseFloat(cv.style.width)||0,h=parseFloat(cv.style.height)||0;
+function placePins(){
+  const ls=pv.querySelectorAll('.pinline');if(!ls.length)return;const l=parseFloat(cv.style.left)||0,t=parseFloat(cv.style.top)||0,w=parseFloat(cv.style.width)||0,h=parseFloat(cv.style.height)||0;
   ls.forEach((ln,i)=>{const p=pins.find(q=>q.uid===+ln.dataset.uid);if(!p)return;ln.hidden=state.showOriginal;ln.style.left=(l+w*p.s)+'px';ln.style.top=Math.max(0,t)+'px';ln.style.height=Math.min(h+Math.min(0,t),pv.clientHeight-Math.max(0,t))+'px';
-    const y=Math.max(8,lt)+i*24+'px';ln.querySelectorAll('span').forEach(s=>s.style.top=y);});}
+    const y=8+i*24+'px';ln.querySelectorAll('span').forEach(s=>s.style.top=y);});}
 
 /* Deshacer / rehacer */
 let hist=[],hi=-1;
@@ -2545,7 +2543,8 @@ $('#gpane>.pbar .fr').append($('#lvBar'));$('#ppane>.pbar .fr').append($('#xspli
 {const zb=document.createElement('div');zb.className='pzbar';zb.id='pzbar';zb.setAttribute('role','toolbar');zb.setAttribute('aria-label','Zoom de la vista previa');
   ['#zoomSeg','#pzOut','#pzr','#pzl','#pzIn','#floatBtn','#orient'].forEach(q=>zb.append($(q)));
   ['pointerdown','dblclick','wheel'].forEach(t=>zb.addEventListener(t,e=>e.stopPropagation()));$('#pv').append(zb);
-  $('#cmpBtn').after($('#cmpSplit'));}
+  /* arriba: a la izquierda la fila de capas (en lugar del título), a la derecha solo Exportar */
+  const top=$('#ppane>.pbar');top.querySelector('.fgroup.fl').hidden=true;top.querySelector('.fgroup.fr').before(playersEl);}
 (()=>{const P=$('#ppane'),bar=P.querySelector('.pbar');let d=null;
   bar.addEventListener('pointerdown',e=>{if(!center.classList.contains('float')||e.button!==0||e.target.closest('button,select,input,.seg'))return;d={sx:e.clientX,sy:e.clientY,x:fl.x,y:fl.y};bar.setPointerCapture(e.pointerId);});
   bar.addEventListener('pointermove',e=>{if(!d)return;fl.x=d.x+e.clientX-d.sx;fl.y=d.y+e.clientY-d.sy;placeFloat();});
