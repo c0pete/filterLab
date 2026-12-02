@@ -233,7 +233,7 @@ svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;p
 .nh .pinb{visibility:hidden;color:var(--muted)}.node:hover .pinb,.nh .pinb:focus-visible{visibility:visible}.node.pinned .pinb{visibility:visible;color:var(--yel)}
 .players{pointer-events:auto;display:flex;flex-direction:row;flex-wrap:wrap;row-gap:5px;align-items:center;gap:6px;min-width:0;max-width:100%;cursor:default;padding:4px 4px 4px 12px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.players[hidden]{display:none}
 #ppane>.pbar .players{flex:0 1 auto}.players>*{flex:none}.sbar[hidden]{display:none!important}.pzbar .pxs{font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap;padding:0 4px 0 8px;border-left:1px solid var(--line);margin-left:3px;font-variant-numeric:tabular-nums}
-.players .pvt{font:600 14px var(--f-display);color:var(--fg);white-space:nowrap;padding-right:2px;min-height:26px;display:flex;align-items:center}.players .psep{color:var(--muted);font:500 14px var(--f-mono);padding:0 1px}
+.players .pvt{font:600 14px var(--f-display);color:var(--fg);white-space:nowrap;padding-right:2px;min-height:26px;display:flex;align-items:center}.players .pvt{gap:6px}.players .pvt .nico{display:grid;place-items:center;width:18px;height:18px;flex:none}.players .pvt .nico svg{width:16px;height:16px}.players .psep{color:var(--muted);font:500 14px var(--f-mono);padding:0 1px}
 .center.float .players{background:none;border:0;box-shadow:none;padding-left:4px}
 #ppane>.pbar .fgroup.fl[hidden]{display:none}
 #ppane>.pbar.fbar{flex-wrap:nowrap;align-items:flex-start;top:11.5px}#ppane>.pbar .fgroup.fr{flex:none}
@@ -2549,7 +2549,7 @@ function layerChip(p,isView){const r=pinRow('pl'+(isView?' base':''),ICON.pin,pi
 let viewL={uid:null,onion:false,split:false,s:.5};
 function viewLayer(){if(!viewingOther())return null;if(viewL.uid!==previewUid)viewL={uid:previewUid,onion:false,split:false,s:.5};return viewL;}
 function pinRow(cls,icon,name){const r=el('div','player '+cls);const ic=el('span','pli');ic.innerHTML=icon;const nm=el('span','pln');nm.textContent=name;r.append(ic,nm);return r;}
-function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());const vo=viewingOther(),orig=state.showOriginal;playersEl.hidden=false;playersEl.append(el('span','pvt','Vista previa'));const sep=()=>{const x=el('span','psep','>');x.setAttribute('aria-hidden','true');playersEl.append(x);};
+function buildPinBar(){playersEl.replaceChildren();pv.querySelectorAll('.pinline').forEach(x=>x.remove());const vo=viewingOther(),orig=state.showOriginal;playersEl.hidden=false;{const t=el('span','pvt');t.append(iconEl('output','nico'),document.createTextNode('Salida'));t.title='La Salida, siempre de base en la vista previa';playersEl.append(t);}const sep=()=>{const x=el('span','psep','>');x.setAttribute('aria-hidden','true');playersEl.append(x);};
   /* Vista previa > [nodo que se está viendo, si no es la Salida] > capa > capa */
   const MON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.8" y="3" width="12.4" height="8.4" rx="1.2"/><path d="M5.5 13.6h5"/></svg>';
   if(orig){sep();const b=pinRow('base',MON,'');b.title='Imagen original sin filtros';playersEl.appendChild(b);}
